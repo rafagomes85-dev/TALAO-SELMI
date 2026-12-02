@@ -365,11 +365,13 @@ function text(plain){
   const o=st.q[i.c];
   const pu=num(st.p[i.c]);
   const bo=bon(i.c);
-  t+=`${i.c} ${i.n}: ${o.q} cx`+(bo?` + ${bo} bonif.`:'')+(pu?` (${upc(i)} un x ${brl(pu)}) = ${brl(line(i.c))}`:'')+'\n';
+  const _s=stp(i.c),_w=pu&&_s>0;
+  t+=`${i.c} ${i.n}: ${o.q} cx`+(bo?` + ${bo} bonif.`:'')+(pu?` (${upc(i)} un x ${brl(pu)}) = ${brl(_w?lineST(i.c):line(i.c))}`+(_w?` c/ ST (${brl(boxST(i.c))}/cx)`:''):'')+'\n';
  }
  const v=s.reduce((a,i)=>a+vol(i.c),0);
  const bo=s.reduce((a,i)=>a+bon(i.c),0);
- t+='\n*TOTAL: '+v+' volumes'+(bo?' ('+bo+' bonif.)':'')+' ('+s.length+' itens)*\n*VALOR TOTAL: '+brl(money())+'*';
+ const _ms=moneyST(),_hs=_ms>money();
+ t+='\n*TOTAL: '+v+' volumes'+(bo?' ('+bo+' bonif.)':'')+' ('+s.length+' itens)*\n*VALOR TOTAL: '+brl(_hs?_ms:money())+(_hs?' (c/ ST)':'')+'*';
  if(f.obs)t+='\nObs: '+f.obs;
  return plain?t.replace(/\*/g,''):t;
 }
