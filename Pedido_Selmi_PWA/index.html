@@ -286,6 +286,9 @@ function stp(c){const d=PO[c];return d?d[3]:0}
 function boxST(c){return up(box(c)*(1+stp(c)/100))}
 function lineST(c){const o=st.q[c];if(!o||!(o.q>0))return 0;return o.q*boxST(c)}
 function moneyST(){return sel().reduce((a,i)=>a+lineST(i.c),0)}
+function kgcx(c){const d=PO[c];return d?d[1]:0}
+function kgTot(){return sel().reduce((a,i)=>a+vol(i.c)*kgcx(i.c),0)}
+function kgf(n){return n.toLocaleString('pt-BR',{maximumFractionDigits:1})+' kg'}
 function sub(c){const b=box(c);if(!(b>0))return '';const l=line(c),bo=bon(c),n=upc(BYC[c]);
  let s=brl(b)+'/cx'+(l>0?' → '+brl(l):'');
  if(bo>0&&l>0)s+='<br><span class="bn">+'+bo+' bonif. → efetivo '+brl(eff(c)*n)+'/cx ('+brl(eff(c))+'/un)</span>';
@@ -344,7 +347,7 @@ $('list').addEventListener('input',e=>{
 $('list').addEventListener('focusin',e=>{if(e.target.tagName==='INPUT')setTimeout(()=>e.target.select&&e.target.select(),0)});
 function sel(){return ITEMS.filter(i=>st.q[i.c]&&(st.q[i.c].q>0||bon(i.c)>0))}
 function money(){return sel().reduce((a,i)=>a+line(i.c),0)}
-function totals(){$('tm').textContent=brl(money());const _ms=moneyST();$('tms').textContent=_ms>money()?'c/ ST '+brl(_ms):'';const rr=rent();const tr=$('tr');if(rr.tab>0){tr.textContent='Rentab. '+sgn(rr.dif)+' ('+pct(rr.pct)+')';tr.className=rr.dif<0?'lo':'hi'}else{tr.textContent='';tr.className=''}const s=sel();const v=s.reduce((a,i)=>a+vol(i.c),0),bo=s.reduce((a,i)=>a+bon(i.c),0);$('tv').textContent=v+(v===1?' volume':' volumes')+(bo?' ('+bo+' bonif.)':'');$('ti').textContent=s.length+(s.length===1?' item':' itens')}
+function totals(){$('tm').textContent=brl(money());const _ms=moneyST();$('tms').textContent=_ms>money()?'c/ ST '+brl(_ms):'';const rr=rent();const tr=$('tr');if(rr.tab>0){tr.textContent='Rentab. '+sgn(rr.dif)+' ('+pct(rr.pct)+')';tr.className=rr.dif<0?'lo':'hi'}else{tr.textContent='';tr.className=''}const s=sel();const v=s.reduce((a,i)=>a+vol(i.c),0),bo=s.reduce((a,i)=>a+bon(i.c),0);$('tv').textContent=v+(v===1?' volume':' volumes')+(bo?' ('+bo+' bonif.)':'')+(kgTot()>0?' \u00b7 '+kgf(kgTot()):'');$('ti').textContent=s.length+(s.length===1?' item':' itens')}
 function dataBR(d){if(!d)return'';const p=d.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:d}
 function text(plain){
  const f=st.f,s=sel();
@@ -371,7 +374,8 @@ function text(plain){
  const v=s.reduce((a,i)=>a+vol(i.c),0);
  const bo=s.reduce((a,i)=>a+bon(i.c),0);
  const _ms=moneyST(),_hs=_ms>money();
- t+='\n*TOTAL: '+v+' volumes'+(bo?' ('+bo+' bonif.)':'')+' ('+s.length+' itens)*\n*VALOR TOTAL: '+brl(_hs?_ms:money())+(_hs?' (c/ ST)':'')+'*';
+ const _kg=kgTot();
+ t+='\n*TOTAL: '+v+' volumes'+(bo?' ('+bo+' bonif.)':'')+' ('+s.length+' itens)*'+(_kg>0?'\n*PESO TOTAL: '+kgf(_kg)+'*':'')+'\n*VALOR TOTAL: '+brl(_hs?_ms:money())+(_hs?' (c/ ST)':'')+'*';
  if(f.obs)t+='\nObs: '+f.obs;
  return plain?t.replace(/\*/g,''):t;
 }
@@ -382,7 +386,7 @@ function openSum(){
  if(!s.length)h+='<tr><td colspan="3" class="empty">Nenhum item no pedido</td></tr>';
  for(const i of s){const o=st.q[i.c];h+=`<tr><td>${esc(i.n)}<br><span style="color:var(--mut);font-size:11.5px">${i.c} · ${esc((i.s||i.k).toLowerCase())}${i.g?' · '+esc(i.g.replace(/^.*? - /,'')):''}</span></td><td class="r">${o.q||0}${bon(i.c)?'<br><span style="color:#1d4ed8;font-size:11px">+'+bon(i.c)+' bonif.</span>':''}</td><td class="r">${num(st.p[i.c])?brl(line(i.c)):'—'}${num(st.p[i.c])?'<br><span style="color:var(--mut);font-size:11px">'+brl(box(i.c))+'/cx</span>':''}${stp(i.c)?'<br><span style="color:#9a3412;font-size:11px">c/ ST '+brl(lineST(i.c))+'</span>':''}${bon(i.c)&&num(st.p[i.c])?'<br><span style="color:#1d4ed8;font-size:11px">efetivo '+brl(eff(i.c)*upc(i))+'/cx</span>':''}</td></tr>`}
  const v=s.reduce((a,i)=>a+vol(i.c),0);
- h+=`<tr><th>TOTAL</th><th class="r">${v}</th><th class="r">${brl(money())}</th></tr>`;
+ h+=`<tr><th>TOTAL</th><th class="r">${v}${kgTot()>0?'<br><span style="color:var(--mut);font-size:11px;font-weight:400">'+kgf(kgTot())+'</span>':''}</th><th class="r">${brl(money())}</th></tr>`;
  const _ms=moneyST();if(_ms>money())h+=`<tr><th style="color:#9a3412">TOTAL c/ ST</th><th></th><th class="r" style="color:#9a3412">${brl(_ms)}</th></tr>`;
  const rr=rent();if(rr.tab>0)h+=`<tr><td colspan="2" style="color:var(--mut)">Rentabilidade vs. tabela<br><span style="font-size:11px">uso interno \u2014 n\u00e3o sai no WhatsApp nem no .txt</span></td><td class="r" style="font-weight:700;color:${rr.dif<0?'var(--red)':'var(--ok)'}">${sgn(rr.dif)}<br><span style="font-size:11px">${pct(rr.pct)}</span></td></tr>`;
  $('sum').innerHTML=h;
