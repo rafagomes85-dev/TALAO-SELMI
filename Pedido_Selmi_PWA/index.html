@@ -270,7 +270,7 @@ function eff(c){const v=vol(c),n=upc(BYC[c]);return v>0&&n>0?line(c)/v/n:0}
 function cls(c){const r=ref(c),p=eff(c);if(!r||!(p>0))return '';return p<r.un?'lo':'hi'}
 function rent(){let t=0,b=0;for(const i of sel()){const r=ref(i.c);if(!r||!(num(st.p[i.c])>0))continue;t+=line(i.c);b+=vol(i.c)*r.cx}return {neg:t,tab:b,dif:t-b,pct:b>0?(t/b-1)*100:0}}
 function sgn(n){return (n<0?'\u2212':'+')+brl(Math.abs(n))}
-function pct(n){return (n>=0?'+':'')+n.toFixed(1).replace('.',',')+'%'}
+function pct(n){return (n>=0?'+':'')+n.toFixed(2).replace('.',',')+'%'}
 function refLine(c){const r=ref(c);
  if(!r)return PO[c]?'Escolha o prazo para ver o pre\u00e7o de tabela':'Sem pre\u00e7o de tabela';
  let s='Tabela: <b>'+brl(r.un)+'</b>/un \u00b7 '+brl(r.cx)+'/cx';
